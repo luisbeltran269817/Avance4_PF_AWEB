@@ -3,6 +3,7 @@ package mycompany.Avance4AWEB.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import mycompany.Avance4AWEB.dto.ActualizarCantidadRequest;
+import mycompany.Avance4AWEB.dto.AgregarDetalleRequest;
 import mycompany.Avance4AWEB.dto.CarritoDTO;
 import mycompany.Avance4AWEB.service.CarritoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,9 +24,19 @@ public class CarritoController {
         return ResponseEntity.ok(carritoService.verCarrito(correo));
     }
 
-    //botones -/+ del carrito
+    //Agregar al Carrito, responde el carrito completo ya actualizado
+    @PostMapping("/detalles")
+    public ResponseEntity<CarritoDTO> agregarDetalle(HttpServletRequest request,
+                                                     @Valid @RequestBody AgregarDetalleRequest body) {
+        String correo = (String) request.getAttribute("correo");
+        return ResponseEntity.ok(carritoService.agregarDetalle(correo, body));
+    }
+
+    //botones -/+ del carrito: responde el carrito completo ya actualizado
     @PatchMapping("/detalles/{id}")
-    public ResponseEntity<CarritoDTO> actualizarCantidad(HttpServletRequest request, @PathVariable Long id, @Valid @RequestBody ActualizarCantidadRequest body) {
+    public ResponseEntity<CarritoDTO> actualizarCantidad(HttpServletRequest request,
+                                                         @PathVariable Long id,
+                                                         @Valid @RequestBody ActualizarCantidadRequest body) {
         String correo = (String) request.getAttribute("correo");
         return ResponseEntity.ok(carritoService.actualizarCantidad(correo, id, body.getCantidad()));
     }
