@@ -6,6 +6,7 @@ import mycompany.Avance4AWEB.model.*;
 import mycompany.Avance4AWEB.repository.ProductoRepository;
 import mycompany.Avance4AWEB.repository.VarianteProductoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -30,6 +31,48 @@ public class ProductoService {
         return productoRepository.findAll().stream()
                 .map(this::convertirADTO)
                 .toList();
+    }
+
+    //filtros del catalogo, cada variante activa es una tarjeta
+    public List<CatalogoItemDTO> filtrarCatalogo(String plataforma, String buscar, String orden) {
+        if (plataforma == null) plataforma = "";
+        if (buscar == null) buscar = "";
+
+        //novedades = el id mas alto primero, porque producto no tiene fecha
+        //Sort es para ordenar los resultados de una consulta de la base de datos
+        Sort sort = Sort.by(Sort.Direction.DESC, "id");
+        if ("precioMenor".equals(orden)) {
+            sort = Sort.by(Sort.Direction.ASC, "precio");
+        } else if ("precioMayor".equals(orden)) {
+            sort = Sort.by(Sort.Direction.DESC, "precio");
+        } else if ("nombre".equals(orden)) {
+            sort = Sort.by(Sort.Direction.ASC, "producto.nombre");
+        }
+
+        return varianteProductoRepository.filtrarCatalogo(plataforma.trim(), buscar.trim(), sort).stream()
+                .map(this::convertirACatalogoItemDTO)
+                .toList();
+    }
+
+    private CatalogoItemDTO convertirACatalogoItemDTO(VarianteProducto variante) {
+        Producto producto = variante.getProducto();
+
+        String imagenUrl = null;
+        for (ImagenProducto imagen : producto.getImagenes()) {
+            if (imagen.isPrincipal()) {
+                imagenUrl = imagen.getUrl();
+            }
+        }
+
+        return new CatalogoItemDTO(
+                variante.getId(),
+                producto.getNombre(),
+                producto.getDescripcion(),
+                variante.getPlataforma(),
+                imagenUrl,
+                variante.getPrecio(),
+                variante.getStock()
+        );
     }
 
     /**

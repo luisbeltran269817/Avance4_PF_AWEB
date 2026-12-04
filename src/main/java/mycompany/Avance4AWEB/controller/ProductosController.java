@@ -1,12 +1,10 @@
 package mycompany.Avance4AWEB.controller;
 
+import mycompany.Avance4AWEB.dto.CatalogoItemDTO;
 import mycompany.Avance4AWEB.dto.ProductoDTO;
 import mycompany.Avance4AWEB.service.ProductoService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -25,5 +23,12 @@ public class ProductosController {
     @GetMapping("/{id}")
     public ProductoDTO obtenerVariantePorId(@PathVariable Long id){
         return productoService.buscarVariantePorId(id);
+    }
+
+    @GetMapping("/catalogo")
+    public List<CatalogoItemDTO> catalogo(@RequestParam(required = false) String plataforma,
+                                          @RequestParam(required = false) String buscar,
+                                          @RequestParam(required = false) String orden){
+        return productoService.filtrarCatalogo(plataforma, buscar, orden);
     }
 }
